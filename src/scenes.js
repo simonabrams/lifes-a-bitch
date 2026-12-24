@@ -71,7 +71,7 @@ const fx = {
     tl.to(E, { scale: .9, y: innerHeight * .03, duration: BEAT * 2, ease: 'expo.out' }, BEAT * 4)
   },
 
-  // The phrase becomes a tape loop, then locks on the year.
+  // The phrase becomes a tape loop, then the ending flips up.
   loop({ tl, a, b, stage }) {
     hit(tl, a, 0, BEAT * .75)
     tl.set(a[0].parentNode, { autoAlpha: 0 }, BEAT * 2)

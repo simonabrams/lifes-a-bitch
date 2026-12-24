@@ -13,7 +13,7 @@ export function createTree(root, songs, { onHover, onPick }) {
     btn.addEventListener('focus', () => activate(i))
     btn.addEventListener('click', () => onPick(i))
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-    if (song.sample) path.setAttribute('stroke-dasharray', '3 12')
+    if (song.repeat) path.setAttribute('stroke-dasharray', '3 12')
     wires.append(path)
     return { btn, text, path }
   })
