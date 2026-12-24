@@ -124,6 +124,8 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') play((now + songs.length - 1) % songs.length)
   else if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); setPaused(!paused) }
 })
+// a call or another app can interrupt audio; any tap brings it back
+addEventListener('pointerup', () => { if (mode === 'cut' && !paused) beat.resume() })
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'cut') setPaused(true) })
 
 // Rows are fitted to the window, so a resize rebuilds the current view.
