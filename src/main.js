@@ -13,7 +13,7 @@ const $ = id => document.getElementById(id)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const bg = createBackground($('bg'), still)
 let mode = 'intro', now = 0, tl, paused = false
-let sound = records.available ? 'records' : 'beat', clip = false, take = 0
+let sound = records.available ? 'records' : 'beat', clip = false, take = 0, drop, unwait
 const sounds = { records: 'Records', beat: 'Beat', off: 'Muted' }
 
 gsap.ticker.lagSmoothing(0) // stay on the audio clock after a slow frame
@@ -27,7 +27,7 @@ songs.forEach((s, i) => {
 const fills = [...$('ticks').querySelectorAll('i')]
 
 const tree = createTree($('tree'), songs, {
-  onHover: i => { bg.look(songs[i]); credit(i) },
+  onHover: i => { bg.look(songs[i]); credit(i); clearTimeout(drop); if (sound === 'records') drop = setTimeout(() => records.warm(songs[i].clip), 250) },
   onPick: i => play(i)
 })
 
@@ -48,7 +48,9 @@ function setMode(m) {
   $('view').textContent = m === 'tree' ? 'Supercut' : 'Endings'
 }
 
+let waiting = null
 function setPaused(p) {
+  if (!p && waiting !== null) return play(waiting)
   paused = p
   $('play').textContent = p ? 'Play' : 'Pause'
   tl?.paused(p)
@@ -70,15 +72,22 @@ function play(i) {
     tl.fromTo(bg.state, { burst: 1 }, { burst: 0, duration: .7, ease: 'expo.out' }, 0)
     for (const b of [0, 1.75, 2.5, 4, 5.5, 6.5]) tl.fromTo(bg.state, { kick: 1 }, { kick: 0, duration: .4, ease: 'power2.out', immediateRender: false }, b * beat.BEAT)
   }
-  tl.eventCallback('onComplete', () => play((i + 1) % songs.length))
-  beat.stop(); clip = false
+  const next = (i + 1) % songs.length
+  tl.eventCallback('onComplete', () => {
+    // let this record run on until the next one is ready
+    if (clip) unwait = records.whenReady(songs[next].clip, () => { if (!paused) play(next); else waiting = next }, 6000)
+    else play(next)
+  })
+  beat.stop(); clip = false; clearTimeout(drop); unwait?.(); waiting = null
   const id = ++take
   const roll = ok => {
     if (id !== take) return
     clip = ok
     if (!ok) beat.playBars(i) // no record available: keep the cut moving on the beat
-    tl.paused(paused)
+    if (sound === 'records') records.warm(songs[next].clip)
     if (paused) records.halt()
+    // the clip opens just before the line, so hold the type for it
+    drop = setTimeout(() => tl.paused(paused), ok ? (records.LEAD - .2) * 1000 : 0)
   }
   setPaused(false)
   tl.pause(0)
@@ -88,7 +97,7 @@ function play(i) {
 }
 
 function showTree() {
-  take++; records.cancel()
+  take++; clearTimeout(drop); unwait?.(); records.cancel()
   tl?.kill(); tl = null
   beat.stop(); $('stage').replaceChildren()
   setMode('tree'); tree.draw(); tree.activate(now)
@@ -142,5 +151,6 @@ addEventListener('resize', () => {
 })
 
 document.fonts.load('900 100px "Anybody Variable"').finally(showIntro)
+if (sound === 'records') records.warm(songs[0].clip)
 
 if (import.meta.env.DEV) window.__cut = { play, showTree, seek: t => { setPaused(true); tl.time(t) } }
