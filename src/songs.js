@@ -29,7 +29,7 @@ export const songs = [
   {
     id: '6-foot-7-foot-2010', title: '6 Foot 7 Foot', artist: 'Lil Wayne feat. Cory Gunz', year: 2010, verified: true,
     open: ['LIFE IS', 'THE BITCH'], end: ['AND DEATH', 'IS HER', 'SISTER'], ending: 'and death is her sister',
-    clip: { id: 'c7tOAGY59uQ', at: 42.2 },
+    clip: { id: 'c7tOAGY59uQ', at: 42 },
     fx: 'echo', ink: '#ffffff', colors: ['#14000c', '#c4003f', '#ff1f57', '#ff7f8a'], ribs: [26, .8, .78]
   },
   {
