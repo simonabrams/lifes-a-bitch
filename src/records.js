@@ -10,6 +10,8 @@ export const LEAD = .6
 const PARK_MS = 2000, LOAD_MS = 9000
 let api, decks = [], air = null, job = null
 let solo = false // true once the browser refuses to start the second deck
+let hear = () => {} // told when someone plays or pauses the video itself
+export const onTouch = fn => { hear = fn }
 
 const load = () => api ??= new Promise((ok, fail) => {
   window.onYouTubeIframeAPIReady = ok
@@ -23,7 +25,11 @@ const load = () => api ??= new Promise((ok, fail) => {
     playerVars: { playsinline: 1, controls: 0, rel: 0, origin: location.origin },
     events: {
       onReady: () => { d.el = d.p.getIframe(); ok(d) },
-      onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) playing(d) },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING) playing(d)
+        else if (e.data === YT.PlayerState.PAUSED && d === air && !job) hear(false)
+      },
+      onAutoplayBlocked: () => { if (job?.deck === d) refused() },
       onError: () => { d.state = 'idle'; d.clip = null; if (job?.deck === d) finish(false) }
     }
   })
@@ -36,13 +42,32 @@ function playing(d) {
     setTimeout(() => {
       if (job !== j) return
       if (d.p.getPlayerState() === YT.PlayerState.PLAYING && !d.p.isMuted()) finish(true)
-      else if (j.parked) { solo = true; direct() }
+      else refused()
     }, 150)
   } else if (d.state === 'loading' || d.state === 'parked') {
     d.p.pauseVideo()
     if (d.state === 'loading') d.p.seekTo(d.clip.at - LEAD, true)
     d.state = 'parked'
-  }
+  } else if (d === air) hear(true)
+}
+
+// The browser wants a tap. A parked deck gets one more go on the deck that has
+// already played; after that, bring the video forward and wait for the person.
+function refused() {
+  if (job.parked) { solo = true; return direct() }
+  clearTimeout(job.timer)
+  front(job.deck)
+  job.stalled()
+}
+const front = top => decks.forEach(d => { d.el.style.zIndex = d === top ? 1 : 0 })
+
+function watch(since = performance.now()) {
+  const j = job
+  j.timer = setTimeout(() => {
+    if (job !== j) return
+    const busy = j.deck.p.getPlayerState() === YT.PlayerState.BUFFERING
+    busy && performance.now() - since < LOAD_MS ? watch(since) : refused()
+  }, 2500)
 }
 
 function put(d, clip, muted) {
@@ -58,7 +83,7 @@ function finish(ok) {
   if (ok) {
     if (air && air !== deck) { air.p.pauseVideo(); air.state = 'idle'; air.clip = null }
     air = deck; air.state = 'air'
-    decks.forEach(d => { d.el.style.zIndex = d === air ? 1 : 0 })
+    front(air)
   } else { deck?.p.pauseVideo(); if (deck) { deck.state = 'idle'; deck.clip = null } }
   done(ok)
 }
@@ -68,14 +93,15 @@ function direct() {
   clearTimeout(job.timer)
   if (job.deck && job.deck !== air) { job.deck.p.pauseVideo(); job.deck.state = 'idle'; job.deck.clip = null }
   job.deck = air || decks[0]; job.parked = false
-  job.timer = setTimeout(() => finish(false), LOAD_MS)
   put(job.deck, job.clip, false)
+  watch()
 }
 
-// Calls done(true) once the clip is audible, or done(false) if it cannot play.
-export function cue(clip, done) {
+// Calls done(true) once the clip is audible, or done(false) if it cannot play at
+// all. Calls stalled() if it needs a tap; done(true) follows when it gets one.
+export function cue(clip, done, stalled) {
   if (job) clearTimeout(job.timer)
-  const j = job = { clip, done, deck: null, parked: false }
+  const j = job = { clip, done, stalled, deck: null, parked: false }
   j.timer = setTimeout(() => { if (job === j) finish(false) }, LOAD_MS)
   load().then(() => {
     if (job !== j) return
@@ -83,7 +109,7 @@ export function cue(clip, done) {
     if (!d) return direct()
     clearTimeout(j.timer)
     j.deck = d; j.parked = true
-    j.timer = setTimeout(() => { solo = !!air; direct() }, PARK_MS)
+    j.timer = setTimeout(() => { if (job === j) refused() }, PARK_MS)
     d.p.unMute(); d.p.playVideo()
   }, () => { if (job === j) finish(false) })
 }

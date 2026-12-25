@@ -39,6 +39,9 @@ function credit(i) {
   $('hear').href = `https://www.youtube.com/watch?v=${s.clip.id}&t=${Math.floor(s.clip.at)}s`
 }
 
+// Playing or pausing the video itself plays or pauses the whole cut.
+records.onTouch(on => { if (mode === 'cut' && clip && paused === on) setPaused(!on) })
+
 function setMode(m) {
   mode = m
   document.body.className = m
@@ -78,10 +81,11 @@ function play(i) {
     if (clip) unwait = records.whenReady(songs[next].clip, () => { if (!paused) play(next); else waiting = next }, 6000)
     else play(next)
   })
-  beat.stop(); clip = false; clearTimeout(drop); unwait?.(); waiting = null
+  beat.stop(); hold(); clip = false; clearTimeout(drop); unwait?.(); waiting = null
   const id = ++take
   const roll = ok => {
     if (id !== take) return
+    clearTimeout(drop); hold()
     clip = ok
     if (!ok) beat.playBars(i) // no record available: keep the cut moving on the beat
     if (sound === 'records') records.warm(songs[next].clip)
@@ -93,10 +97,20 @@ function play(i) {
   tl.pause(0)
   if (sound !== 'records') return roll(false)
   if (!still) bg.state.burst = 1 // hold the scratch until the record drops
-  records.cue(s.clip, roll)
+  drop = setTimeout(() => hold(s), 300) // skipped when the record is parked and ready
+  records.cue(s.clip, roll, () => { if (id === take) { clearTimeout(drop); hold(s, 'Tap the video to play it') } })
+}
+
+// While a record loads, its year fills the screen.
+function hold(song, text = '') {
+  const w = $('wait')
+  w.hidden = !song
+  w.querySelector('p').textContent = text
+  if (song) fitBlock(w.firstElementChild, [String(song.year)], w.clientWidth, w.clientHeight)
 }
 
 function showTree() {
+  hold()
   take++; clearTimeout(drop); unwait?.(); records.cancel()
   tl?.kill(); tl = null
   beat.stop(); $('stage').replaceChildren()

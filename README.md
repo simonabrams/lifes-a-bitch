@@ -10,6 +10,6 @@ A kinetic type supercut of one phrase across hip-hop, and the many ways songs fi
 - `src/songs.js`: the songs, lines, colours and type treatment. `clip` is the upload and start time.
 - `src/scenes.js`: the type animations. `src/type.js` fits each row to the screen.
 - `src/background.js`: the blurred ribbed-glass shader.
-- `src/beat.js`: a synthesised placeholder beat for when a record cannot play.
+- `src/beat.js`: a synthesised placeholder beat for when a record cannot load at all.
 - `src/records.js`: plays each moment through a visible YouTube player.
 - `src/tree.js`: the branching sentence.

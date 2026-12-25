@@ -9,7 +9,8 @@ button, a { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; cursor: pointer }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px }
 
-#stage { isolation: isolate; position: fixed; inset: var(--pad) var(--pad) calc(var(--bar) + 8px) }
+#stage { isolation: isolate }
+#stage, #wait { position: fixed; inset: var(--pad) var(--pad) calc(var(--bar) + 8px) }
 .block { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center }
 .row { flex: none; position: relative }
 .ln { position: absolute; left: 0; top: 0; line-height: 1; white-space: nowrap; transform-origin: 0 0; width: max-content }
@@ -21,7 +22,10 @@ button { background: none; border: 0; padding: 0; cursor: pointer }
 #deck { position: fixed; right: var(--pad); bottom: calc(var(--bar) + 8px); width: 356px; height: 200px; background: #000; opacity: 0; pointer-events: none }
 #deck iframe { position: absolute; inset: 0; border: 0; width: 100%; height: 100% }
 body.records.cut #deck { opacity: 1; pointer-events: auto }
-body.records.cut #stage { right: calc(var(--pad) * 2 + 356px) }
+body.records.cut :is(#stage, #wait) { right: calc(var(--pad) * 2 + 356px) }
+
+#wait p { position: fixed; right: var(--pad); bottom: calc(var(--bar) + 220px); margin: 0; padding: .7em 1.1em; border-radius: 99px; background: var(--ground); color: var(--ink); font-size: clamp(17px, 1.6vw, 22px); font-weight: 800 }
+#wait p:empty { display: none }
 
 #intro { position: fixed; left: var(--pad); right: var(--pad); bottom: var(--pad); display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between }
 #intro p { margin: 0; font-size: clamp(18px, 2vw, 28px); max-width: 44em }
@@ -66,7 +70,8 @@ body.tree #ticks, body.tree #play { visibility: hidden }
   body.tree { --bar: 84px }
   body.intro { --bar: 170px }
   #deck { left: var(--pad); width: auto; bottom: auto; top: var(--pad) }
-  body.records.cut #stage { right: var(--pad); top: calc(var(--pad) * 2 + 200px) }
+  #wait p { right: auto; left: var(--pad); bottom: auto; top: calc(var(--pad) + 212px) }
+  body.records.cut :is(#stage, #wait) { right: var(--pad); top: calc(var(--pad) * 2 + 200px) }
   #trunk { top: 0; width: 100%; height: 30% }
   #ends { left: 34px; top: 34% }
   #ends small { font-size: 13px }
