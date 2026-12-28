@@ -4,10 +4,11 @@ import gsap from 'gsap'
 import { songs } from './songs.js'
 import { createBackground } from './background.js'
 import { fitBlock } from './type.js'
-import { buildScene, LENGTH } from './scenes.js'
+import { buildScene, PRE } from './scenes.js'
 import { createTree } from './tree.js'
 import * as beat from './beat.js'
 import * as records from './records.js'
+import { createSync } from './sync.js'
 
 const $ = id => document.getElementById(id)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -45,21 +46,40 @@ records.onTouch(on => { if (mode === 'cut' && clip && paused === on) setPaused(!
 function setMode(m) {
   mode = m
   document.body.className = m
-  document.body.classList.toggle('records', sound === 'records')
+  document.body.classList.toggle('video', sound === 'records' && (m === 'cut' || m === 'sync' || (m === 'intro' && invited)))
+  $('sync').hidden = m !== 'sync'
   $('intro').hidden = m !== 'intro'
   $('tree').hidden = m !== 'tree'
   $('view').textContent = m === 'tree' ? 'Supercut' : 'Endings'
 }
 
-let waiting = null
+let waiting = null, invited = false
 function setPaused(p) {
   if (!p && waiting !== null) return play(waiting)
   paused = p
   $('play').textContent = p ? 'Play' : 'Pause'
-  tl?.paused(p)
+  if (!clip) tl?.paused(p) // with a record on, follow() runs the type
+  else if (p) tl?.pause()
   p ? beat.suspend() : beat.resume()
   if (clip) p ? records.halt() : records.go()
 }
+
+// Keeps the type on the video's own clock, through late starts and stalls.
+let rolling = false, since = 0
+gsap.ticker.add(() => {
+  if (!clip || paused || mode !== 'cut' || !tl || tl.progress() === 1) return
+  const t = records.time() - songs[now].clip.at + PRE
+  const near = t > -3 && t < tl.duration() + 1 // else the player still reports the last clip
+  if (!rolling) {
+    if (near ? t < 0 : performance.now() - since < 1500) return
+    rolling = true
+    tl.play(near ? t : 0)
+  }
+  if (tl.paused()) tl.play()
+  const off = near ? t - tl.time() : 0
+  if (off > .4) tl.time(Math.min(t, tl.duration() - .01))
+  else tl.timeScale(gsap.utils.clamp(.001, 3, 1 + off * 5))
+})
 
 function play(i) {
   beat.unlock()
@@ -68,12 +88,13 @@ function play(i) {
   const s = songs[i]
   $('live').textContent = `${s.title}, ${s.artist}, ${s.year}: ${s.open.join(' ')} ${s.end.join(' ')}`.toLowerCase()
   bg.look(s, .35)
-  tl = buildScene($('stage'), s, { still })
+  tl = buildScene($('stage'), s, { still, sung: sound === 'records' })
   fills.forEach((f, k) => gsap.set(f, { scaleX: k < i ? 1 : 0 }))
-  tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: LENGTH, ease: 'none' }, 0)
+  tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: 'none' }, 0)
   if (!still) {
     tl.fromTo(bg.state, { burst: 1 }, { burst: 0, duration: .7, ease: 'expo.out' }, 0)
-    for (const b of [0, 1.75, 2.5, 4, 5.5, 6.5]) tl.fromTo(bg.state, { kick: 1 }, { kick: 0, duration: .4, ease: 'power2.out', immediateRender: false }, b * beat.BEAT)
+    const kicks = sound === 'records' ? [...s.cues.open, ...s.cues.end] : [0, 1.75, 2.5, 4, 5.5, 6.5].map(b => b * beat.BEAT)
+    for (const k of kicks) tl.fromTo(bg.state, { kick: 1 }, { kick: 0, duration: .35, ease: 'power2.out', immediateRender: false }, k + PRE)
   }
   const next = (i + 1) % songs.length
   tl.eventCallback('onComplete', () => {
@@ -87,11 +108,11 @@ function play(i) {
     if (id !== take) return
     clearTimeout(drop); hold()
     clip = ok
-    if (!ok) beat.playBars(i) // no record available: keep the cut moving on the beat
+    if (!ok) beat.playBars(i, PRE) // no record available: keep the cut moving on the beat
     if (sound === 'records') records.warm(songs[next].clip)
     if (paused) records.halt()
-    // the clip opens just before the line, so hold the type for it
-    drop = setTimeout(() => tl.paused(paused), ok ? (records.LEAD - .2) * 1000 : 0)
+    rolling = false; since = performance.now()
+    if (!ok) tl.paused(paused)
   }
   setPaused(false)
   tl.pause(0)
@@ -118,7 +139,9 @@ function showTree() {
 }
 
 function showIntro() {
-  setMode('intro'); bg.look(songs[0], .01)
+  setMode('intro'); $('start').hidden = invited
+  $('intro').querySelector('p').textContent = `Five songs. One phrase. ${invited ? 'Tap the video to start.' : 'Everybody finishes it differently.'}`
+  bg.look(songs[0], .01)
   const s = $('stage'), b = document.createElement('div')
   b.className = 'block'; s.replaceChildren(b)
   const rows = fitBlock(b, ["LIFE'S", 'A BITCH'], s.clientWidth, s.clientHeight)
@@ -164,7 +187,24 @@ addEventListener('resize', () => {
   }, 200)
 })
 
-document.fonts.load('900 100px "Anybody Variable"').finally(showIntro)
-if (sound === 'records') records.warm(songs[0].clip)
+const sync = createSync(songs, {
+  look: i => { bg.look(songs[i]); credit(i) },
+  watch: i => { history.replaceState(null, '', location.pathname); play(i) }
+})
+function route() {
+  if (location.hash !== '#sync' || !records.available) return mode === 'sync' && showIntro()
+  take++; tl?.kill(); tl = null; clip = false; hold(); beat.stop(); $('stage').replaceChildren()
+  sound = 'records'; label(); setMode('sync'); sync.open(now)
+}
+addEventListener('hashchange', route)
 
-if (import.meta.env.DEV) window.__cut = { play, showTree, seek: t => { setPaused(true); tl.time(t) } }
+document.fonts.load('900 100px "Anybody Variable"').finally(() => {
+  if (location.hash === '#sync' && records.available) return route()
+  showIntro()
+  if (sound !== 'records') return
+  if (!records.tapFirst) return records.warm(songs[0].clip)
+  records.invite(songs[0].clip, () => { invited = false; if (mode === 'intro') play(0) })
+    .then(ok => { if (ok && mode === 'intro') { invited = true; showIntro() } })
+})
+
+if (import.meta.env.DEV) window.__cut = { get tl() { return tl }, get clip() { return clip }, records, songs, get now() { return now }, PRE, play, showTree, seek: t => { setPaused(true); tl.time(t) } }

@@ -9,7 +9,11 @@ export const LEAD = .6
 
 const PARK_MS = 2000, LOAD_MS = 9000
 let api, decks = [], air = null, job = null
-let solo = false // true once the browser refuses to start the second deck
+// Safari only starts sound from a tap on the video itself, so there the first
+// video is the start button, and one deck does all the work.
+export const tapFirst = available && /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent)
+let solo = tapFirst // also true once another browser refuses to start the second deck
+let begin = null
 let hear = () => {} // told when someone plays or pauses the video itself
 export const onTouch = fn => { hear = fn }
 
@@ -36,6 +40,10 @@ const load = () => api ??= new Promise((ok, fail) => {
 })))).then(d => { decks = d })
 
 function playing(d) {
+  if (d.state === 'invited') {
+    air = d; d.state = 'air'
+    if (!job) return begin?.()
+  }
   if (job?.deck === d) {
     // some browsers start a clip and stop it again when it is unmuted: look twice
     const j = job
@@ -57,6 +65,8 @@ function refused() {
   if (job.parked) { solo = true; return direct() }
   clearTimeout(job.timer)
   front(job.deck)
+  // cueing swaps an endless spinner for the thumbnail and its play button
+  job.deck.p.cueVideoById({ videoId: job.clip.id, startSeconds: job.clip.at - LEAD })
   job.stalled()
 }
 const front = top => decks.forEach(d => { d.el.style.zIndex = d === top ? 1 : 0 })
@@ -105,6 +115,7 @@ export function cue(clip, done, stalled) {
   j.timer = setTimeout(() => { if (job === j) finish(false) }, LOAD_MS)
   load().then(() => {
     if (job !== j) return
+    if (air?.clip === clip && air.p.getPlayerState() === YT.PlayerState.PLAYING && air.p.getCurrentTime() < clip.at + .5) { j.deck = air; return finish(true) }
     const d = decks.find(d => d !== air && d.clip === clip && d.state === 'parked')
     if (!d) return direct()
     clearTimeout(j.timer)
@@ -113,6 +124,17 @@ export function cue(clip, done, stalled) {
     d.p.unMute(); d.p.playVideo()
   }, () => { if (job === j) finish(false) })
 }
+
+// Shows a clip's thumbnail, waiting for a tap. start() runs when it plays.
+export const invite = (clip, start) => load().then(() => {
+  if (job || air) return false
+  const d = decks[0]
+  begin = start; d.clip = clip; d.state = 'invited'; front(d)
+  d.p.cueVideoById({ videoId: clip.id, startSeconds: clip.at - LEAD })
+  return true
+}, () => false)
+
+export const time = () => air?.p.getCurrentTime() ?? 0
 
 // Gets a clip ready on the spare deck.
 export function warm(clip) {

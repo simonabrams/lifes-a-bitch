@@ -12,4 +12,5 @@ A kinetic type supercut of one phrase across hip-hop, and the many ways songs fi
 - `src/background.js`: the blurred ribbed-glass shader.
 - `src/beat.js`: a synthesised placeholder beat for when a record cannot load at all.
 - `src/records.js`: plays each moment through a visible YouTube player.
+- `src/sync.js`: open the site at `#sync` to set word timings by tapping along, then paste them into `cues`.
 - `src/tree.js`: the branching sentence.

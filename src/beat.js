@@ -47,12 +47,12 @@ function hiss(at, freq, len, peak, sweep) {
 }
 
 // Schedules the two bars under one scene. n shifts the bass note per song.
-export function playBars(n) {
+export function playBars(n, delay = 0) {
   if (!ctx) return
   stop()
   bus = ctx.createGain(); bus.connect(out)
   low = ctx.createGain(); low.connect(drive); drive.connect(bus)
-  const t0 = ctx.currentTime + .02, at = b => t0 + b * BEAT
+  const t0 = ctx.currentTime + .02 + delay, at = b => t0 + b * BEAT
   const root = [55, 49, 65.4, 43.7, 51.9][n % 5]
   hiss(t0, 900, .12, .9, 4200)                       // scratch in
   for (const b of [0, 1.75, 2.5, 4, 5.5, 6.5]) { tone(at(b), 170, 44, .32, .8, 'sine', low); hiss(at(b), 2500, .015, .35) }
