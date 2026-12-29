@@ -4,25 +4,26 @@
 const WS = 'https://www.whosampled.com/sample/'
 const WIKI = 'https://en.wikipedia.org/wiki/'
 
+//   art: whose YouTube thumbnail to use as the sleeve, as in songs.js.
 export const relatives = [
-  { id: 'day-o', title: 'Day-O (The Banana Boat Song)', artist: 'Harry Belafonte', year: 1956, like: '6-foot-7-foot-2010' },
-  { id: 'black-frost', title: 'Black Frost', artist: 'Grover Washington Jr.', year: 1974 },
-  { id: 'yearning', title: 'Yearning for Your Love', artist: 'The Gap Band', year: 1980 },
-  { id: 'sugar-hill', title: 'Sugar Hill', artist: 'AZ feat. Miss Jones', year: 1995 },
-  { id: 'doe-or-die', title: 'Doe or Die', artist: 'AZ', year: 1995 },
-  { id: 'keep-it-real', title: 'Keep It Real', artist: 'Miilkbone', year: 1995, like: 'ysiv-2018' },
-  { id: 'gimme-yours', title: 'Gimme Yours', artist: 'AZ feat. Nas', year: 1995 },
-  { id: 'yes-yes-yall', title: "Yes Yes Y'all", artist: 'Will Smith feat. Camp Lo', year: 1997 },
-  { id: 'essence', title: 'The Essence', artist: 'AZ feat. Nas', year: 2002 },
-  { id: 'train-robbery', title: 'Train Robbery', artist: 'Kool G Rap & DJ Polo', year: 1992, like: 'dirty-south-1995' },
-  { id: 'beautiful-bliss', title: 'Beautiful Bliss', artist: 'Wale feat. J. Cole & Melanie Fiona', year: 2009, like: 'farewell-2010' },
-  { id: 'i-95', title: 'I-95', artist: 'Styles P', year: 2007 },
-  { id: 'elmatic', title: "Life's a Bitch", artist: "Elzhi feat. Royce da 5'9\"", year: 2011 },
-  { id: 'my-mentality', title: 'My Mentality', artist: 'David Dallas feat. Freddie Gibbs', year: 2013 },
-  { id: 'carry-on', title: 'Carry On', artist: 'Statik Selektah feat. Joey Bada$$ & Freddie Gibbs', year: 2014 },
-  { id: 'ugly', title: 'Ugly', artist: '$uicideboy$', year: 2015, like: '6-foot-7-foot-2010' },
-  { id: 'teething', title: 'Teething (Live)', artist: 'Deftones', year: 1996, like: 'affirmative-action-1996' },
-  { id: 'on-the-bible', title: 'On the Bible', artist: 'BabyTron', year: 2021 }
+  { id: 'day-o', title: 'Day-O (The Banana Boat Song)', artist: 'Harry Belafonte', year: 1956, like: '6-foot-7-foot-2010', art: { id: '2fOYVM1hS-M' } },
+  { id: 'black-frost', title: 'Black Frost', artist: 'Grover Washington Jr.', year: 1974, art: { id: 'CgMiC-o3SRc' } },
+  { id: 'yearning', title: 'Yearning for Your Love', artist: 'The Gap Band', year: 1980, art: { id: 'afqzUbvi7D8' } },
+  { id: 'sugar-hill', title: 'Sugar Hill', artist: 'AZ feat. Miss Jones', year: 1995, art: { id: 'uKRcCyAOHWk' } },
+  { id: 'doe-or-die', title: 'Doe or Die', artist: 'AZ', year: 1995, art: { id: '1VI2HHeXNIQ' } },
+  { id: 'keep-it-real', title: 'Keep It Real', artist: 'Miilkbone', year: 1995, like: 'ysiv-2018', art: { id: 'Sy2NgpievZU' } },
+  { id: 'gimme-yours', title: 'Gimme Yours', artist: 'AZ feat. Nas', year: 1995, art: { id: 'Rtow-CvKIjY', x: 1 } },
+  { id: 'yes-yes-yall', title: "Yes Yes Y'all", artist: 'Will Smith feat. Camp Lo', year: 1997, art: { id: 'Js-PUOPRE6A' } },
+  { id: 'essence', title: 'The Essence', artist: 'AZ feat. Nas', year: 2002, art: { id: 'Ac4aoxXy6G8' } },
+  { id: 'train-robbery', title: 'Train Robbery', artist: 'Kool G Rap & DJ Polo', year: 1992, like: 'dirty-south-1995', art: { id: 'S5JlnZuMxrA' } },
+  { id: 'beautiful-bliss', title: 'Beautiful Bliss', artist: 'Wale feat. J. Cole & Melanie Fiona', year: 2009, like: 'farewell-2010', art: { id: 'OgJ8ZTs4N0Q' } },
+  { id: 'i-95', title: 'I-95', artist: 'Styles P', year: 2007, art: { id: 'PgRSc_LRTQU' } },
+  { id: 'elmatic', title: "Life's a Bitch", artist: "Elzhi feat. Royce da 5'9\"", year: 2011, art: { id: '3UylX793NsA' } },
+  { id: 'my-mentality', title: 'My Mentality', artist: 'David Dallas feat. Freddie Gibbs', year: 2013, art: { id: 'SFBDkeM-HCU' } },
+  { id: 'carry-on', title: 'Carry On', artist: 'Statik Selektah feat. Joey Bada$$ & Freddie Gibbs', year: 2014, art: { id: 'pK1syEwr3as' } },
+  { id: 'ugly', title: 'Ugly', artist: '$uicideboy$', year: 2015, like: '6-foot-7-foot-2010', art: { id: '8rEb50MpQxM' } },
+  { id: 'teething', title: 'Teething (Live)', artist: 'Deftones', year: 1996, like: 'affirmative-action-1996', art: { id: 'x5Zl7Bb9wSc' } },
+  { id: 'on-the-bible', title: 'On the Bible', artist: 'BabyTron', year: 2021, art: { id: 'sbteFEPcuLA' } }
 ]
 
 // [newer, what it does to, older, source]

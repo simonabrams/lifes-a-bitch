@@ -59,6 +59,7 @@ function setMode(m) {
   $('sync').hidden = m !== 'sync'
   $('intro').hidden = m !== 'intro'
   bg.wall(m === 'intro')
+  if (m !== 'cut') bg.cover(-1)
   $('tree').hidden = m !== 'tree'
   $('family').hidden = m !== 'family'
   for (const b of $('views').children) {
@@ -101,7 +102,7 @@ function play(i) {
   setMode('cut'); credit(i)
   const s = all[i]
   $('live').textContent = `${s.title}, ${s.artist}, ${s.year}: ${s.open.join(' ')} ${s.end.join(' ')}`.toLowerCase()
-  bg.look(s, .35)
+  bg.look(s, .35); bg.cover(i)
   tl = buildScene($('stage'), s, { still, sung: sound === 'records' })
   fills.forEach((f, k) => gsap.set(f, { scaleX: k < i ? 1 : 0 }))
   if (fills[i]) tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: 'none' }, 0)
@@ -230,4 +231,4 @@ document.fonts.load('900 100px "Anybody Variable"').finally(() => {
     .then(ok => { if (ok && mode === 'intro') { invited = true; showIntro() } })
 })
 
-if (import.meta.env.DEV) window.__cut = { get tl() { return tl }, get clip() { return clip }, records, songs: all, get now() { return now }, PRE, play, explore, family, seekSung: (i, dt) => { setPaused(true); tl.kill(); tl = buildScene($('stage'), songs[i], { still, sung: true }); tl.pause(songs[i].cues.end.at(-1) + PRE + dt) }, seek: t => { setPaused(true); tl.time(t) } }
+if (import.meta.env.DEV) window.__cut = { bg, get tl() { return tl }, get clip() { return clip }, records, songs: all, get now() { return now }, PRE, play, explore, family, seekSung: (i, dt) => { setPaused(true); tl.kill(); tl = buildScene($('stage'), songs[i], { still, sung: true }); tl.pause(songs[i].cues.end.at(-1) + PRE + dt) }, seek: t => { setPaused(true); tl.time(t) } }

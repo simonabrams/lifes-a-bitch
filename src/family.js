@@ -30,9 +30,12 @@ export function createFamily(root, songs, { drafts, still, look, onPlay }) {
     el.type = 'button'
     el.className = 'record' + (n.song === undefined ? ' kin' : '')
     el.style.setProperty('--a', n.colors[1]); el.style.setProperty('--b', n.colors[2])
-    const disc = document.createElement('i'), name = document.createElement('b'), who = document.createElement('small')
+    const disc = document.createElement('i'), sleeve = document.createElement('u'), name = document.createElement('b'), who = document.createElement('small')
     name.textContent = n.title; who.textContent = `${n.artist}, ${n.year}`
-    el.append(disc, name, who); field.append(el)
+    const { id = n.clip?.id, x = .5 } = n.art || {}
+    sleeve.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/mqdefault.jpg)`
+    sleeve.style.backgroundPositionX = x * 100 + '%'
+    el.append(disc, sleeve, name, who); field.append(el)
     el.addEventListener('click', () => { if (!moved) pick(n) })
     el.addEventListener('focus', () => { if (el.matches(':focus-visible')) pick(n) })
   })
