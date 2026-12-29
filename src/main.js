@@ -6,6 +6,7 @@ import { createBackground } from './background.js'
 import { fitBlock } from './type.js'
 import { buildScene, PRE } from './scenes.js'
 import { createTree } from './tree.js'
+import { createFamily } from './family.js'
 import * as beat from './beat.js'
 import * as records from './records.js'
 import { createSync } from './sync.js'
@@ -32,12 +33,18 @@ const tree = createTree($('tree'), songs, {
   onPick: i => play(i)
 })
 
+const family = createFamily($('family'), songs, {
+  still,
+  look: n => { bg.look(n, .9); if (n.song !== undefined) now = n.song },
+  onPlay: i => play(i)
+})
+
 function credit(i) {
   const s = songs[i]
   now = i
   $('song').textContent = s.title
   $('who').textContent = `${s.artist}, ${s.year}`
-  $('hear').href = `https://www.youtube.com/watch?v=${s.clip.id}&t=${Math.floor(s.clip.at)}s`
+  $('credit').href = `https://www.youtube.com/watch?v=${s.clip.id}&t=${Math.floor(s.clip.at)}s`
 }
 
 // Playing or pausing the video itself plays or pauses the whole cut.
@@ -50,7 +57,11 @@ function setMode(m) {
   $('sync').hidden = m !== 'sync'
   $('intro').hidden = m !== 'intro'
   $('tree').hidden = m !== 'tree'
-  $('view').textContent = m === 'tree' ? 'Supercut' : 'Endings'
+  $('family').hidden = m !== 'family'
+  for (const b of $('views').children) {
+    b.classList.toggle('on', b.dataset.view === m)
+    b.setAttribute('aria-pressed', b.dataset.view === m)
+  }
 }
 
 let waiting = null, invited = false
@@ -130,17 +141,20 @@ function hold(song, text = '') {
   if (song) fitBlock(w.firstElementChild, [String(song.year)], w.clientWidth, w.clientHeight)
 }
 
-function showTree() {
+// Stops the supercut and opens one of the views for exploring.
+function explore(view) {
   hold()
-  take++; clearTimeout(drop); unwait?.(); records.cancel()
+  take++; clearTimeout(drop); unwait?.(); records.cancel(); clip = false
   tl?.kill(); tl = null
   beat.stop(); $('stage').replaceChildren()
-  setMode('tree'); tree.draw(); tree.activate(now)
+  setMode(view)
+  if (view === 'tree') { tree.draw(); tree.show(now) } else { family.wide(); family.draw(); bg.look(songs[now], .9) }
 }
 
+const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'][songs.length] || songs.length
 function showIntro() {
   setMode('intro'); $('start').hidden = invited
-  $('intro').querySelector('p').textContent = `Five songs. One phrase. ${invited ? 'Tap the video to start.' : 'Everybody finishes it differently.'}`
+  $('intro').querySelector('p').textContent = `${count} songs. One phrase. ${invited ? 'Tap the video to start.' : 'Everybody finishes it differently.'}`
   bg.look(songs[0], .01)
   const s = $('stage'), b = document.createElement('div')
   b.className = 'block'; s.replaceChildren(b)
@@ -150,7 +164,10 @@ function showIntro() {
 
 $('start').addEventListener('click', () => play(0))
 $('play').addEventListener('click', () => setPaused(!paused))
-$('view').addEventListener('click', () => mode === 'tree' ? play(now) : showTree())
+$('views').addEventListener('click', e => {
+  const v = e.target.dataset.view
+  if (v && v !== mode) v === 'cut' ? play(now) : explore(v)
+})
 $('sound').addEventListener('click', () => {
   const order = Object.keys(sounds).filter(k => k !== 'records' || records.available)
   const was = sound
@@ -182,6 +199,7 @@ addEventListener('resize', () => {
     if (width === innerWidth && Math.abs(height - innerHeight) < 90) return // phone toolbars
     width = innerWidth; height = innerHeight
     if (mode === 'tree') tree.draw()
+    else if (mode === 'family') family.draw()
     else if (mode === 'intro') showIntro()
     else { const p = paused; play(now); if (p) setPaused(true) }
   }, 200)
@@ -207,4 +225,4 @@ document.fonts.load('900 100px "Anybody Variable"').finally(() => {
     .then(ok => { if (ok && mode === 'intro') { invited = true; showIntro() } })
 })
 
-if (import.meta.env.DEV) window.__cut = { get tl() { return tl }, get clip() { return clip }, records, songs, get now() { return now }, PRE, play, showTree, seek: t => { setPaused(true); tl.time(t) } }
+if (import.meta.env.DEV) window.__cut = { get tl() { return tl }, get clip() { return clip }, records, songs, get now() { return now }, PRE, play, explore, family, seekSung: (i, dt) => { setPaused(true); tl.kill(); tl = buildScene($('stage'), songs[i], { still, sung: true }); tl.pause(songs[i].cues.end.at(-1) + PRE + dt) }, seek: t => { setPaused(true); tl.time(t) } }

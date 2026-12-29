@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life's a Bitch</title>
-<meta name="claude:search" content="A full-screen kinetic type supercut of the phrase life's a bitch across five hip-hop songs, set over blurred, ribbed-glass gradients. Press play to watch each song finish the sentence, or open the endings view to explore them as one branching sentence.">
+<meta name="claude:search" content="A full-screen kinetic type supercut of the phrase life's a bitch across fifteen hip-hop songs, set over blurred, ribbed-glass gradients. Press play to watch each song finish the sentence, or open the endings view to explore them as one branching sentence, or the family tree to fly through the records that sample and quote each other.">
 <meta name="theme-color" content="#160605">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <main>
-  <h1 class="sr">Life's a bitch, and how five hip-hop songs finish the sentence</h1>
+  <h1 class="sr">Life's a bitch, and how fifteen hip-hop songs finish the sentence</h1>
   <p class="sr" id="live" aria-live="polite"></p>
   <div id="stage" aria-hidden="true"></div>
   <div id="wait" hidden><div class="block" aria-hidden="true"></div><p role="status"></p></div>
@@ -19,6 +19,11 @@
     <div id="trunk" aria-hidden="true"></div>
     <svg id="wires" aria-hidden="true"></svg>
     <ul id="ends"></ul>
+  </section>
+  <section id="family" hidden aria-label="Family tree">
+    <div id="records"></div>
+    <svg aria-hidden="true"></svg>
+    <aside id="kin" aria-live="polite"></aside>
   </section>
   <section id="sync" hidden aria-label="Set the timing">
     <ol></ol>
@@ -32,13 +37,16 @@
   </div>
 </main>
 <footer id="bar">
-  <div id="credit"><b id="song"></b><span id="who"></span></div>
+  <a id="credit" target="_blank" rel="noopener"><b id="song"></b><span id="who"></span></a>
   <nav id="ticks" aria-label="Songs"></nav>
   <div id="ctrl">
     <button id="play" type="button">Pause</button>
     <button id="sound" type="button">Beat</button>
-    <button id="view" type="button">Endings</button>
-    <a id="hear" target="_blank" rel="noopener">Hear the song</a>
+    <div id="views" role="group" aria-label="View">
+      <button type="button" data-view="cut">Supercut</button>
+      <button type="button" data-view="tree">Endings</button>
+      <button type="button" data-view="family">Family tree</button>
+    </div>
   </div>
 </footer>
 <script type="module" src="/src/main.js"></script>

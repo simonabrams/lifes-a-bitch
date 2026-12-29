@@ -3,8 +3,7 @@
 import * as records from './records.js'
 
 const $ = s => document.querySelector(s)
-// AGAIN on the last song is ours, so there is nothing to tap for it
-export const said = s => [...s.open, ...(s.repeat ? s.end.slice(0, -1) : s.end)]
+const said = s => [...s.open, ...s.end]
 
 export function createSync(songs, { look, watch }) {
   const box = $('#sync'), list = box.querySelector('ol'), tap = $('#tap'), out = box.querySelector('textarea')
@@ -32,9 +31,8 @@ export function createSync(songs, { look, watch }) {
     if (!live || taps.length === rows.length) return start()
     taps.push(Math.max(0, records.time() - s.clip.at))
     if (taps.length === rows.length) {
-      const n = s.open.length, end = taps.slice(n)
-      if (s.repeat) end.push(end.at(-1) + .6)
-      s.cues = { open: taps.slice(0, n), end }
+      const n = s.open.length
+      s.cues = { open: taps.slice(0, n), end: taps.slice(n) }
       out.value = songs.map(s => `${s.id}: open ${s.cues.open.map(t => t.toFixed(2)).join(', ')} | end ${s.cues.end.map(t => t.toFixed(2)).join(', ')}`).join('\n')
     }
     show()

@@ -17,6 +17,18 @@ const block = (stage, cls = '') => {
 const hit = (tl, rows, at) => rows.forEach((r, i) =>
   tl.fromTo(r, { scale: 1.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: PRE, ease: 'power2.in' }, at[i]))
 
+// Splits the last row into a top and a bottom half. Call it first, while
+// nothing has been moved or hidden yet.
+function halves(b, E) {
+  const twin = E.cloneNode(true)
+  E.after(twin)
+  const top = b.at(-1), low = twin.lastElementChild
+  top.style.clipPath = 'inset(-20% -100% 50% -100%)'
+  low.style.clipPath = 'inset(50% -100% -20% -100%)'
+  ;[...twin.children].slice(0, -1).forEach(r => { r.style.visibility = 'hidden' })
+  return [top, low]
+}
+
 // z is when the last word has landed, L the end of the scene.
 const fx = {
   // Rows slam in; the ending collapses flat.
@@ -29,21 +41,56 @@ const fx = {
 
   // The last line is cut in half and the halves separate.
   split({ tl, a, b, A, E, o, e, z, L }) {
-    // clone first, while nothing has been moved or hidden yet
-    const twin = E.cloneNode(true)
-    E.after(twin)
-    const top = b.at(-1), low = twin.lastElementChild
-    top.style.clipPath = 'inset(-20% -100% 50% -100%)'
-    low.style.clipPath = 'inset(50% -100% -20% -100%)'
-    ;[...twin.children].slice(0, -1).forEach(r => { r.style.visibility = 'hidden' })
+    const [top, low] = halves(b, E)
     hit(tl, a, o)
     tl.set(A, { autoAlpha: 0 }, e[0] + .04)
-    b.forEach((r, i) => tl.from(i === b.length - 1 ? [r, low] : r, { xPercent: i % 2 ? 130 : -130, duration: .32, ease: 'expo.out' }, e[i] + .04))
+    b.forEach((r, i) => tl.from(r === top ? [r, low] : r, { xPercent: i % 2 ? 130 : -130, duration: .32, ease: 'expo.out' }, e[i] + .04))
     const cut = z + .35
     for (const [half, dir] of [[top, -1], [low, 1]]) {
       tl.to(half, { xPercent: 5 * dir, duration: .5, ease: 'expo.out' }, cut)
         .to(half, { xPercent: 9 * dir, duration: L - cut - .5, ease: 'none' }, cut + .5)
     }
+  },
+
+  // The opposite of split: two halves meet, and the whole thing swells.
+  join({ tl, a, b, A, E, o, e, z, L }) {
+    const [top, low] = halves(b, E)
+    hit(tl, a, o)
+    tl.set(A, { autoAlpha: 0 }, e[0] + .04)
+    b.slice(0, -1).forEach((r, i) => tl.from(r, { yPercent: 50, autoAlpha: 0, duration: .26, ease: 'expo.out' }, e[i] + .04))
+    tl.fromTo(top, { xPercent: -120 }, { xPercent: 0, duration: PRE + .12, ease: 'power3.in' }, e.at(-1) - .12)
+    tl.fromTo(low, { xPercent: 120 }, { xPercent: 0, duration: PRE + .12, ease: 'power3.in' }, e.at(-1) - .12)
+    tl.fromTo([E, E.nextElementSibling], { scale: 1 }, { scale: .94, duration: .16, yoyo: true, repeat: 1, ease: 'power2.out' }, z)
+    tl.to([E, E.nextElementSibling], { scale: .9, duration: .35, yoyo: true, repeat: 3, ease: 'sine.inOut' }, z + .6)
+  },
+
+  // Letters fall in, stack up, then drop out of the bottom.
+  drop({ tl, a, b, A, o, e, L }) {
+    hit(tl, a, o)
+    tl.to(chars(A), { y: innerHeight * 1.5, rotation: i => (i * 47) % 60 - 30, duration: .4, stagger: .008, ease: 'power2.in' }, e[0] - .2)
+    b.forEach((r, i) => tl.from(chars(r), { yPercent: -260, rotation: k => (k * 31) % 24 - 12, autoAlpha: 0, duration: .34, stagger: .014, ease: 'bounce.out' }, e[i]))
+    b.forEach((r, i) => tl.to(chars(r), { y: innerHeight * 1.6, rotation: k => (k * 53) % 80 - 40, duration: .6, stagger: .012, ease: 'power2.in' }, L - .95 + (b.length - 1 - i) * .1))
+  },
+
+  // Rows pull open from nothing, then keep pushing outwards.
+  stretch({ tl, a, b, A, E, o, e, z, L }) {
+    hit(tl, a, o)
+    tl.set(A, { autoAlpha: 0 }, e[0] + .04)
+    b.forEach((r, i) => tl.from(r, { scaleX: .02, transformOrigin: i % 2 ? '100% 50%' : '0% 50%', duration: .42, ease: 'expo.out' }, e[i] + .04))
+    b.forEach((r, i) => tl.to(r, { scaleY: i === b.length - 1 ? 1.1 : .9, transformOrigin: '50% 100%', duration: .5, yoyo: true, repeat: 1, ease: 'expo.inOut' }, z + .4))
+    tl.to(E, { scale: 1.05, duration: L - z, ease: 'power1.in' }, z)
+  },
+
+  // Letters will not stay in line.
+  loose({ tl, a, b, A, o, e, z, L }) {
+    hit(tl, a, o)
+    tl.set(A, { autoAlpha: 0 }, e[0] + .04)
+    hit(tl, b, e)
+    b.forEach((r, i) => chars(r).forEach((c, k) => {
+      const n = i * 7 + k, side = n % 2 ? 1 : -1
+      tl.to(c, { rotation: side * (6 + (n * 17) % 14), yPercent: side * ((n * 11) % 12), duration: .5, ease: 'elastic.out(1,.35)' }, z + .15 + (n * 7 % 10) * .03)
+      tl.to(c, { rotation: -side * (14 + (n * 23) % 26), yPercent: -side * ((n * 13) % 30), xPercent: (n * 29) % 24 - 12, duration: .7, ease: 'elastic.out(1,.3)' }, z + 1 + (n * 3 % 10) * .04)
+    }))
   },
 
   // Out of focus to sharp; a ripple runs through the letters.
