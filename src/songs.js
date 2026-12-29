@@ -6,10 +6,19 @@
 //                album version, so nudge `at` by ear if an upload runs differently.
 //   cues       : when each row of open / end is said, in seconds after clip.at.
 //                Set them by ear at #sync on the running site.
+//   draft      : the line is real but its place in the record is not known yet, so it
+//                stays out of the cut. Find it at #sync, set `at` and `cues`, drop the flag.
 //   fx         : which type treatment in scenes.js to use.
 //   colors     : four background colours, dark to light. ink: type colour.
 //   ribs       : [count, strength, angle] of the ribbed glass.
-export const songs = [
+const list = [
+  {
+    id: "comin-to-getcha-1993", title: "Comin' to Getcha", artist: "Boss", year: 1993, verified: true, draft: true,
+    open: ["LIFE'S ALREADY", "A BITCH"], end: ["WITHOUT", "ME IN IT"], ending: "without me in it",
+    clip: { id: 'mjmtcoLJTGc', at: 140 }, // a guess: no timed lyrics exist
+    cues: { open: [0.1, 0.7], end: [1.2, 1.6] }, // estimated: set by ear at #sync
+    fx: 'slam', ink: '#ffeef2', colors: ['#0d0208', '#5a0a2e', '#e01b5d', '#ffb38a'], ribs: [11, .8, .2]
+  },
   {
     id: 'nas-az-1994', title: "Life's a Bitch", artist: 'Nas feat. AZ', year: 1994, verified: true,
     open: ["LIFE'S", 'A BITCH'], end: ['AND THEN', 'YOU DIE'], ending: 'and then you die',
@@ -30,6 +39,20 @@ export const songs = [
     clip: { id: 'bSEKC0tbB34', at: 142.9 },
     cues: { open: [.18, .58], end: [1.18, 1.68, 1.92] },
     fx: 'split', ink: '#f1ffe0', colors: ['#010f0e', '#00504a', '#0fae72', '#a9e612'], ribs: [7, .9, 1.57]
+  },
+  {
+    id: "unladylike-1997", title: "Unladylike", artist: "Mia X", year: 1997, verified: true, draft: true,
+    open: ["LIFE'S", "A BITCH"], end: ["AND SHE HAPPENS", "TO BE DOWN", "WITH NO LIMIT"], ending: "and she happens to be down with No Limit",
+    clip: { id: '1_Q9GpcJkDU', at: 215 }, // a guess: no timed lyrics exist
+    cues: { open: [0.1, 0.45], end: [1, 1.6, 2.1] }, // estimated: set by ear at #sync
+    fx: 'stretch', ink: '#fff7dc', colors: ['#07130a', '#1f4d1c', '#5fa01f', '#f3d54a'], ribs: [8, .7, .9]
+  },
+  {
+    id: "best-of-things-2000", title: "Best of Things", artist: "Xzibit", year: 2000, verified: true,
+    open: ["LIFE'S", "A BITCH"], end: ["SHE AIN'T", "FUCKIN'", "FOR FREE"], ending: "she ain't fuckin' for free",
+    clip: { id: 'noPsghYC7AE', at: 68.2 },
+    cues: { open: [0.1, 0.45], end: [0.95, 1.3, 1.65] }, // estimated: set by ear at #sync
+    fx: 'echo', ink: '#f2f0ff', colors: ['#0a0618', '#33227a', '#6d5bd6', '#c8d4ff'], ribs: [20, .7, .3]
   },
   {
     id: 'daylight-2001', title: 'Daylight', artist: 'Aesop Rock', year: 2001, verified: true,
@@ -88,6 +111,27 @@ export const songs = [
     fx: 'bloom', ink: '#fff0ee', colors: ['#200006', '#7a0014', '#d4143a', '#ff9d8a'], ribs: [4, .5, 1.1]
   },
   {
+    id: "fuck-your-ethnicity-2011", title: "Fuck Your Ethnicity", artist: "Kendrick Lamar", year: 2011, verified: true,
+    open: ["LIFE'S", "A BITCH"], end: ["GET THE", "BEST OF HER"], ending: "get the best of her",
+    clip: { id: 'HVulYPJOXHI', at: 194.1 },
+    cues: { open: [0.1, 0.45], end: [1, 1.35] }, // estimated: set by ear at #sync
+    fx: 'slam', ink: '#fff1e0', colors: ['#120804', '#5a2410', '#c2541c', '#f6b04a'], ribs: [6, .8, .1]
+  },
+  {
+    id: "1-threw-8-2012", title: "1 Threw 8", artist: "Mac Miller", year: 2012, verified: true,
+    open: ["LIFE A", "BITCH"], end: ["SOMETIMES", "YOU GOT TO", "REPRIMAND 'ER"], ending: "sometimes you got to reprimand 'er",
+    clip: { id: 'SP4_yCAB_UA', at: 151.5 },
+    cues: { open: [0.1, 0.35], end: [0.8, 1.25, 1.6] }, // estimated: set by ear at #sync
+    fx: 'split', ink: '#f0fff9', colors: ['#03130f', '#0c4a45', '#25a08c', '#c4f5b0'], ribs: [13, .6, 1.4]
+  },
+  {
+    id: "kush-coma-2013", title: "Kush Coma", artist: "Danny Brown feat. A$AP Rocky & Zelooperz", year: 2013, verified: true,
+    open: ["LIFE'S", "A BITCH"], end: ["BUT SHE", "CHOSE", "ON HIM"], ending: "but she chose on him",
+    clip: { id: 'Y6HDu7gD2N4', at: 116.9 },
+    cues: { open: [0.1, 0.35], end: [0.7, 0.95, 1.2] }, // estimated: set by ear at #sync
+    fx: 'join', ink: '#fbeeff', colors: ['#12021c', '#5a0f8a', '#c433d6', '#a8ff5c'], ribs: [17, .9, .7]
+  },
+  {
     id: 'gone-for-the-winter-2014', title: "Gone for the Winter", artist: "Fabolous feat. Velous", year: 2014, verified: true,
     open: ["LIFE IS", "A BITCH"], end: ["I KNEW RIGHT", "AFTER", "I MET HER"], ending: "I knew right after I met her",
     clip: { id: 'by9VbERHRbc', at: 127.2 },
@@ -109,6 +153,27 @@ export const songs = [
     fx: 'stretch', ink: '#f3f7ff', colors: ['#040b1f', '#12306e', '#2f7be0', '#e6d08a'], ribs: [10, .9, 1.57]
   },
   {
+    id: "2020-vision-2020", title: "2020 Vision", artist: "Young M.A", year: 2020, verified: true,
+    open: ["LIFE IS", "A BITCH"], end: ["LITTLE", "TRIFLIN'", "BITCH"], ending: "little triflin' bitch",
+    clip: { id: 'SMVTYr_JWRs', at: 77.9 },
+    cues: { open: [0.1, 0.5], end: [1.5, 1.8, 2.2] }, // estimated: set by ear at #sync
+    fx: 'drop', ink: '#fff0ea', colors: ['#170303', '#7d0f0c', '#f0361f', '#ff9a3d'], ribs: [19, .8, 1.57]
+  },
+  {
+    id: "tryna-smoke-2020", title: "Tryna Smoke", artist: "Jhené Aiko", year: 2020, verified: true,
+    open: ["LIFE'S", "A BITCH"], end: ["BUT SHE COULD", "AT LEAST", "GIVE ME HEAD"], ending: "but she could at least give me head",
+    clip: { id: 'mEiH7aAnUjs', at: 157.2 },
+    cues: { open: [0.15, 0.5], end: [1, 1.5, 2] }, // estimated: set by ear at #sync
+    fx: 'bloom', ink: '#10283a', colors: ['#7ed0c4', '#bfeedd', '#fdf6e3', '#ffb59c'], ribs: [3, .3, 1.9]
+  },
+  {
+    id: "the-ground-below-2020", title: "The Ground Below", artist: "Run the Jewels", year: 2020, verified: true,
+    open: ["LIFE A", "BITCH"], end: ["LEAVE YOU", "BATTERED", "AND BENT"], ending: "leave you battered and bent",
+    clip: { id: 'mCQtCj39TN0', at: 138.6 },
+    cues: { open: [0.05, 0.3], end: [0.7, 1.05, 1.5] }, // estimated: set by ear at #sync
+    fx: 'loose', ink: '#fff', colors: ['#1a0014', '#a80a5b', '#ff2f92', '#ffc400'], ribs: [15, 1, .5]
+  },
+  {
     id: 'welcome-to-tha-carter-2025', title: "Welcome to Tha Carter", artist: "Lil Wayne", year: 2025, verified: true,
     open: ["LIFE A", "BITCH"], end: ["I'M 'BOUT TO", "MAKE HER", "YOUR EX"], ending: "I'm 'bout to make her your ex",
     clip: { id: 'pLUCNtzyFVw', at: 182.9 },
@@ -116,3 +181,6 @@ export const songs = [
     fx: 'split', ink: '#fff2f2', colors: ['#070203', '#4a0b12', '#b3122a', '#ff8f4d'], ribs: [14, 1, .6]
   }
 ]
+
+export const songs = list.filter(s => !s.draft)
+export const drafts = list.filter(s => s.draft)

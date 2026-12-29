@@ -22,7 +22,7 @@ export function createTree(root, songs, { onHover, onPick }) {
     li.append(btn, who); ends.append(li)
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
     wires.append(path)
-    return { btn, text, path, ids }
+    return { btn, text, who, path, ids }
   })
   let active = 0
 
@@ -35,28 +35,11 @@ export function createTree(root, songs, { onHover, onPick }) {
     onHover(i)
   }
 
-  function draw() {
-    if (root.hidden) return
+  // On a wide screen the trunk stays put while a long list scrolls past it.
+  function wire() {
     const tall = innerWidth < 800
-    fitBlock(trunk, ["LIFE'S", 'A BITCH'], trunk.clientWidth, trunk.clientHeight, { max: 2.4 })
-    const W = ends.clientWidth
-    // measured with transitions off, or widths would be read mid-animation
-    ends.classList.add('measure')
-    const w = (it, g, d) => { it.text.style.fontVariationSettings = css(g, d); return it.text.offsetWidth }
-    ends.style.setProperty('--fs', '100px')
-    const n = items.map(it => [w(it, 900, 50), w(it, 900, 150)])
-    const room = root.clientHeight - (tall ? trunk.clientHeight + 40 : 0)
-    const base = Math.max(tall ? 24 : 21, Math.min(tall ? 36 : 84, tall ? 36 : (room / items.length - 25) * .95))
-    ends.style.setProperty('--fs', base + 'px')
-    items.forEach((it, k) => {
-      const fs = Math.min(base, 100 * W / n[k][0]) // a very long ending gets smaller type
-      it.text.style.fontSize = fs + 'px'
-      const [a, b] = n[k].map(x => x * fs / 100)
-      it.wide = Math.max(50, Math.min(150, 50 + 100 * (W - a) / (b - a)))
-      it.slim = 60 > it.wide ? 50 : 60
-    })
+    trunk.style.transform = tall ? '' : `translateY(${root.scrollTop}px)`
     const box = root.getBoundingClientRect(), tr = trunk.getBoundingClientRect(), top = root.scrollTop - box.top
-    wires.style.height = root.scrollHeight + 'px'
     items.forEach(it => {
       const r = it.text.getBoundingClientRect()
       const x2 = r.left - box.left - 14, y2 = r.top + r.height / 2 + top
@@ -66,6 +49,31 @@ export function createTree(root, songs, { onHover, onPick }) {
         ? `M${x1} ${y1} V${y2 - 16} Q${x1} ${y2} ${x1 + 16} ${y2} H${x2}`
         : `M${x1} ${y1} C${x1 + (x2 - x1) * .6} ${y1} ${x1 + (x2 - x1) * .4} ${y2} ${x2} ${y2}`)
     })
+  }
+  root.addEventListener('scroll', wire, { passive: true })
+
+  function draw() {
+    if (root.hidden) return
+    const tall = innerWidth < 800
+    fitBlock(trunk, ["LIFE'S", 'A BITCH'], trunk.clientWidth, trunk.clientHeight, { max: 2.4 })
+    const W = ends.clientWidth
+    // measured with transitions off, or widths would be read mid-animation
+    ends.classList.add('measure')
+    const w = (it, g, d) => { it.text.style.fontVariationSettings = css(g, d); return it.text.offsetWidth }
+    items.forEach(it => { it.text.style.fontSize = '100px' })
+    const n = items.map(it => [w(it, 900, 50), w(it, 900, 150)])
+    const base = tall ? 30 : Math.max(22, Math.min(60, root.clientHeight / items.length * .8))
+    items.forEach((it, k) => {
+      // on a wide screen the credit sits on the same line as the ending
+      const free = tall ? W : W - Math.min(it.who.scrollWidth, W * .62) - 22
+      const fs = Math.min(base, 100 * free / n[k][0]) // a very long ending gets smaller type
+      it.text.style.fontSize = fs + 'px'
+      const [a, b] = n[k].map(x => x * fs / 100)
+      it.wide = Math.max(50, Math.min(150, 50 + 100 * (free - a) / (b - a)))
+      it.slim = 60 > it.wide ? 50 : 60
+    })
+    wires.style.height = root.scrollHeight + 'px'
+    wire()
     activate(active)
     void ends.offsetWidth
     ends.classList.remove('measure')

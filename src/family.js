@@ -4,12 +4,13 @@ import gsap from 'gsap'
 import { relatives, links, reverse } from './links.js'
 
 // Records go in order of year, dealt across lanes so neighbours never touch.
-const LANES = { wide: [0, 5, 2, 6, 3, 1, 4], tall: [1, 3, 0, 2] }
+const LANES = { wide: [1, 6, 3, 0, 7, 4, 2, 5], tall: [3, 1, 0, 2] }
 
-export function createFamily(root, songs, { still, look, onPlay }) {
+export function createFamily(root, songs, { drafts, still, look, onPlay }) {
   const field = root.querySelector('#records'), svg = root.querySelector('svg'), card = root.querySelector('#kin')
   const nodes = [
     ...songs.map((s, i) => ({ ...s, song: i })),
+    ...drafts,
     ...relatives.map(r => ({ ...r, colors: (songs.find(s => s.id === r.like) || songs[0]).colors, ink: (songs.find(s => s.id === r.like) || songs[0]).ink }))
   ]
   const byId = Object.fromEntries(nodes.map(n => [n.id, n]))
@@ -104,7 +105,7 @@ export function createFamily(root, songs, { still, look, onPlay }) {
   const place = n => {
     const lanes = tall ? LANES.tall : LANES.wide
     const lane = lanes[n.i % lanes.length] / (lanes.length - 1) - .5, z = ((n.i * 5) % 7 / 6 - .5) * .9
-    return tall ? [lane * size[0] * .72, -n.rank * size[1] * .88, z * .5] : [n.rank * size[0] * .87, lane * size[1] * .74, z]
+    return tall ? [lane * size[0] * .72, -n.rank * size[1] * .92, z * .5] : [n.rank * size[0] * .82, lane * size[1] * .74, z]
   }
 
   let W = 0, H = 0, unit = 1
@@ -162,7 +163,7 @@ export function createFamily(root, songs, { still, look, onPlay }) {
     // the part of the screen the panel leaves free, in world units
     unit = (tall ? W : H) / 4
     size = tall ? [4, H * .76 / unit] : [W * .67 / unit, 4]
-    root.style.setProperty('--disc', (tall ? 32 : Math.max(44, H * .08)) + 'px')
+    root.style.setProperty('--disc', (tall ? 27 : Math.max(38, H * .066)) + 'px')
     chosen ? pick(chosen) : wide()
   }
   return { draw, pick: id => byId[id] && pick(byId[id]), wide }

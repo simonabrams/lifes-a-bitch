@@ -1,7 +1,7 @@
 import '@fontsource-variable/anybody/wdth.css'
 import './style.css'
 import gsap from 'gsap'
-import { songs } from './songs.js'
+import { songs, drafts } from './songs.js'
 import { createBackground } from './background.js'
 import { fitBlock } from './type.js'
 import { buildScene, PRE } from './scenes.js'
@@ -11,6 +11,7 @@ import * as beat from './beat.js'
 import * as records from './records.js'
 import { createSync } from './sync.js'
 
+const all = [...songs, ...drafts] // drafts can only be played from #sync
 const $ = id => document.getElementById(id)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const bg = createBackground($('bg'), still)
@@ -34,13 +35,14 @@ const tree = createTree($('tree'), songs, {
 })
 
 const family = createFamily($('family'), songs, {
+  drafts,
   still,
   look: n => { bg.look(n, .9); if (n.song !== undefined) now = n.song },
   onPlay: i => play(i)
 })
 
 function credit(i) {
-  const s = songs[i]
+  const s = all[i]
   now = i
   $('song').textContent = s.title
   $('who').textContent = `${s.artist}, ${s.year}`
@@ -79,7 +81,7 @@ function setPaused(p) {
 let rolling = false, since = 0
 gsap.ticker.add(() => {
   if (!clip || paused || mode !== 'cut' || !tl || tl.progress() === 1) return
-  const t = records.time() - songs[now].clip.at + PRE
+  const t = records.time() - all[now].clip.at + PRE
   const near = t > -3 && t < tl.duration() + 1 // else the player still reports the last clip
   if (!rolling) {
     if (near ? t < 0 : performance.now() - since < 1500) return
@@ -96,18 +98,18 @@ function play(i) {
   beat.unlock()
   tl?.kill()
   setMode('cut'); credit(i)
-  const s = songs[i]
+  const s = all[i]
   $('live').textContent = `${s.title}, ${s.artist}, ${s.year}: ${s.open.join(' ')} ${s.end.join(' ')}`.toLowerCase()
   bg.look(s, .35)
   tl = buildScene($('stage'), s, { still, sung: sound === 'records' })
   fills.forEach((f, k) => gsap.set(f, { scaleX: k < i ? 1 : 0 }))
-  tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: 'none' }, 0)
+  if (fills[i]) tl.fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: 'none' }, 0)
   if (!still) {
     tl.fromTo(bg.state, { burst: 1 }, { burst: 0, duration: .7, ease: 'expo.out' }, 0)
     const kicks = sound === 'records' ? [...s.cues.open, ...s.cues.end] : [0, 1.75, 2.5, 4, 5.5, 6.5].map(b => b * beat.BEAT)
     for (const k of kicks) tl.fromTo(bg.state, { kick: 1 }, { kick: 0, duration: .35, ease: 'power2.out', immediateRender: false }, k + PRE)
   }
-  const next = (i + 1) % songs.length
+  const next = i + 1 < songs.length ? i + 1 : 0
   tl.eventCallback('onComplete', () => {
     // let this record run on until the next one is ready
     if (clip) unwait = records.whenReady(songs[next].clip, () => { if (!paused) play(next); else waiting = next }, 6000)
@@ -148,10 +150,10 @@ function explore(view) {
   tl?.kill(); tl = null
   beat.stop(); $('stage').replaceChildren()
   setMode(view)
-  if (view === 'tree') { tree.draw(); tree.show(now) } else { family.wide(); family.draw(); bg.look(songs[now], .9) }
+  if (view === 'tree') { tree.draw(); tree.show(now) } else { family.wide(); family.draw(); bg.look(all[now], .9) }
 }
 
-const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'][songs.length] || songs.length
+const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five'][songs.length] || songs.length
 function showIntro() {
   setMode('intro'); $('start').hidden = invited
   $('intro').querySelector('p').textContent = `${count} songs. One phrase. ${invited ? 'Tap the video to start.' : 'Everybody finishes it differently.'}`
@@ -205,8 +207,8 @@ addEventListener('resize', () => {
   }, 200)
 })
 
-const sync = createSync(songs, {
-  look: i => { bg.look(songs[i]); credit(i) },
+const sync = createSync(all, {
+  look: i => { bg.look(all[i]); credit(i) },
   watch: i => { history.replaceState(null, '', location.pathname); play(i) }
 })
 function route() {
@@ -225,4 +227,4 @@ document.fonts.load('900 100px "Anybody Variable"').finally(() => {
     .then(ok => { if (ok && mode === 'intro') { invited = true; showIntro() } })
 })
 
-if (import.meta.env.DEV) window.__cut = { get tl() { return tl }, get clip() { return clip }, records, songs, get now() { return now }, PRE, play, explore, family, seekSung: (i, dt) => { setPaused(true); tl.kill(); tl = buildScene($('stage'), songs[i], { still, sung: true }); tl.pause(songs[i].cues.end.at(-1) + PRE + dt) }, seek: t => { setPaused(true); tl.time(t) } }
+if (import.meta.env.DEV) window.__cut = { get tl() { return tl }, get clip() { return clip }, records, songs: all, get now() { return now }, PRE, play, explore, family, seekSung: (i, dt) => { setPaused(true); tl.kill(); tl = buildScene($('stage'), songs[i], { still, sung: true }); tl.pause(songs[i].cues.end.at(-1) + PRE + dt) }, seek: t => { setPaused(true); tl.time(t) } }

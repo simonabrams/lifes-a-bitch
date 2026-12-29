@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life's a Bitch</title>
-<meta name="claude:search" content="A full-screen kinetic type supercut of the phrase life's a bitch across fifteen hip-hop songs, set over blurred, ribbed-glass gradients. Press play to watch each song finish the sentence, or open the endings view to explore them as one branching sentence, or the family tree to fly through the records that sample and quote each other.">
+<meta name="claude:search" content="A full-screen kinetic type supercut of the phrase life's a bitch across twenty-two hip-hop songs, set over blurred, ribbed-glass gradients. Press play to watch each song finish the sentence, or open the endings view to explore them as one branching sentence, or the family tree to fly through the records that sample and quote each other.">
 <meta name="theme-color" content="#160605">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <main>
-  <h1 class="sr">Life's a bitch, and how fifteen hip-hop songs finish the sentence</h1>
+  <h1 class="sr">Life's a bitch, and how twenty-two hip-hop songs finish the sentence</h1>
   <p class="sr" id="live" aria-live="polite"></p>
   <div id="stage" aria-hidden="true"></div>
   <div id="wait" hidden><div class="block" aria-hidden="true"></div><p role="status"></p></div>
@@ -28,6 +28,7 @@
   <section id="sync" hidden aria-label="Set the timing">
     <ol></ol>
     <button id="tap" type="button">Play the clip</button>
+    <div id="sync-move" role="group" aria-label="Move the clip">Move the clip <button type="button" data-by="-5">−5 s</button><button type="button" data-by="-1">−1 s</button><button type="button" data-by="1">+1 s</button><button type="button" data-by="5">+5 s</button></div>
     <div><button id="sync-next" type="button">Next song</button><button id="sync-watch" type="button">Watch it</button><button id="sync-copy" type="button">Copy timings</button></div>
     <textarea readonly rows="7" aria-label="Timings" placeholder="Your timings appear here"></textarea>
   </section>
