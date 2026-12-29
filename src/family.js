@@ -11,7 +11,7 @@ export function createFamily(root, songs, { drafts, still, look, onPlay }) {
   const nodes = [
     ...songs.map((s, i) => ({ ...s, song: i })),
     ...drafts,
-    ...relatives.map(r => ({ ...r, colors: (songs.find(s => s.id === r.like) || songs[0]).colors, ink: (songs.find(s => s.id === r.like) || songs[0]).ink }))
+    ...relatives.map(r => ({ ...r, colors: (songs.find(s => s.id === (r.like || 'nas-az-1994'))).colors, ink: (songs.find(s => s.id === (r.like || 'nas-az-1994'))).ink }))
   ]
   const byId = Object.fromEntries(nodes.map(n => [n.id, n]))
   const edges = links.filter(([a, , b]) => byId[a] && byId[b]).map(([a, verb, b, source]) => {

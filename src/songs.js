@@ -13,10 +13,10 @@
 //   ribs       : [count, strength, angle] of the ribbed glass.
 const list = [
   {
-    id: "comin-to-getcha-1993", title: "Comin' to Getcha", artist: "Boss", year: 1993, verified: true, draft: true,
-    open: ["LIFE'S ALREADY", "A BITCH"], end: ["WITHOUT", "ME IN IT"], ending: "without me in it",
-    clip: { id: 'mjmtcoLJTGc', at: 140 }, // a guess: no timed lyrics exist
-    cues: { open: [0.1, 0.7], end: [1.2, 1.6] }, // estimated: set by ear at #sync
+    id: "comin-to-getcha-1993", title: "Comin' to Getcha", artist: "Boss", year: 1993, verified: true,
+    open: ["LIFE'S ALREADY", "A BITCH"], end: ["WITHOUT", "ME IN IT"], ending: "already, without me in it",
+    clip: { id: 'mjmtcoLJTGc', at: 163.5 },
+    cues: { open: [0.1, 0.81], end: [1.2, 1.51] },
     fx: 'slam', ink: '#ffeef2', colors: ['#0d0208', '#5a0a2e', '#e01b5d', '#ffb38a'], ribs: [11, .8, .2]
   },
   {
@@ -29,8 +29,8 @@ const list = [
   {
     id: 'dirty-south-1995', title: "Dirty South", artist: "Goodie Mob feat. Big Boi", year: 1995, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["THEN YOU", "FIGURE", "OUT"], ending: "then you figure out",
-    clip: { id: '8DaFbTgoIbw', at: 68.0 },
-    cues: { open: [0.1, 0.45], end: [0.95, 1.3, 1.65] }, // estimated: set by ear at #sync
+    clip: { id: '8DaFbTgoIbw', at: 78.7 },
+    cues: { open: [0.1, 0.53], end: [1.3, 1.67, 2.21] },
     fx: 'drop', ink: '#fff3d6', colors: ['#1c0a02', '#a63a0a', '#e8871e', '#ffe08a'], ribs: [9, .7, 1.2]
   },
   {
@@ -41,10 +41,10 @@ const list = [
     fx: 'split', ink: '#f1ffe0', colors: ['#010f0e', '#00504a', '#0fae72', '#a9e612'], ribs: [7, .9, 1.57]
   },
   {
-    id: "unladylike-1997", title: "Unladylike", artist: "Mia X", year: 1997, verified: true, draft: true,
+    id: "unladylike-1997", title: "Unladylike", artist: "Mia X", year: 1997, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["AND SHE HAPPENS", "TO BE DOWN", "WITH NO LIMIT"], ending: "and she happens to be down with No Limit",
-    clip: { id: '1_Q9GpcJkDU', at: 215 }, // a guess: no timed lyrics exist
-    cues: { open: [0.1, 0.45], end: [1, 1.6, 2.1] }, // estimated: set by ear at #sync
+    clip: { id: '1_Q9GpcJkDU', at: 254.5 },
+    cues: { open: [0.1, 0.49], end: [0.66, 1.67, 2.46] },
     fx: 'stretch', ink: '#fff7dc', colors: ['#07130a', '#1f4d1c', '#5fa01f', '#f3d54a'], ribs: [8, .7, .9]
   },
   {
@@ -114,28 +114,28 @@ const list = [
     id: "fuck-your-ethnicity-2011", title: "Fuck Your Ethnicity", artist: "Kendrick Lamar", year: 2011, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["GET THE", "BEST OF HER"], ending: "get the best of her",
     clip: { id: 'HVulYPJOXHI', at: 194.1 },
-    cues: { open: [0.1, 0.45], end: [1, 1.35] }, // estimated: set by ear at #sync
+    cues: { open: [0.0, 0.55], end: [1.24, 1.84] },
     fx: 'slam', ink: '#fff1e0', colors: ['#120804', '#5a2410', '#c2541c', '#f6b04a'], ribs: [6, .8, .1]
   },
   {
     id: "1-threw-8-2012", title: "1 Threw 8", artist: "Mac Miller", year: 2012, verified: true,
     open: ["LIFE A", "BITCH"], end: ["SOMETIMES", "YOU GOT TO", "REPRIMAND 'ER"], ending: "sometimes you got to reprimand 'er",
     clip: { id: 'SP4_yCAB_UA', at: 151.5 },
-    cues: { open: [0.1, 0.35], end: [0.8, 1.25, 1.6] }, // estimated: set by ear at #sync
+    cues: { open: [0.31, 0.69], end: [1.14, 1.8, 2.17] },
     fx: 'split', ink: '#f0fff9', colors: ['#03130f', '#0c4a45', '#25a08c', '#c4f5b0'], ribs: [13, .6, 1.4]
   },
   {
     id: "kush-coma-2013", title: "Kush Coma", artist: "Danny Brown feat. A$AP Rocky & Zelooperz", year: 2013, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["BUT SHE", "CHOSE", "ON HIM"], ending: "but she chose on him",
-    clip: { id: 'Y6HDu7gD2N4', at: 116.9 },
-    cues: { open: [0.1, 0.35], end: [0.7, 0.95, 1.2] }, // estimated: set by ear at #sync
+    clip: { id: 'Y6HDu7gD2N4', at: 117.6 },
+    cues: { open: [0.1, 0.44], end: [0.88, 1.24, 1.48] },
     fx: 'join', ink: '#fbeeff', colors: ['#12021c', '#5a0f8a', '#c433d6', '#a8ff5c'], ribs: [17, .9, .7]
   },
   {
     id: 'gone-for-the-winter-2014', title: "Gone for the Winter", artist: "Fabolous feat. Velous", year: 2014, verified: true,
     open: ["LIFE IS", "A BITCH"], end: ["I KNEW RIGHT", "AFTER", "I MET HER"], ending: "I knew right after I met her",
     clip: { id: 'by9VbERHRbc', at: 127.2 },
-    cues: { open: [0.15, 0.5], end: [1, 1.45, 1.8] }, // estimated: set by ear at #sync
+    cues: { open: [0.56, 0.96], end: [1.47, 2.04, 2.28] },
     fx: 'slam', ink: '#0b1b2b', colors: ['#7fb6d6', '#c4e2ee', '#f4fbff', '#ff9f6b'], ribs: [24, .5, 1.3]
   },
   {
@@ -155,22 +155,22 @@ const list = [
   {
     id: "2020-vision-2020", title: "2020 Vision", artist: "Young M.A", year: 2020, verified: true,
     open: ["LIFE IS", "A BITCH"], end: ["LITTLE", "TRIFLIN'", "BITCH"], ending: "little triflin' bitch",
-    clip: { id: 'SMVTYr_JWRs', at: 77.9 },
-    cues: { open: [0.1, 0.5], end: [1.5, 1.8, 2.2] }, // estimated: set by ear at #sync
+    clip: { id: 'SMVTYr_JWRs', at: 78.5 },
+    cues: { open: [0.1, 0.48], end: [1.45, 1.77, 2.07] },
     fx: 'drop', ink: '#fff0ea', colors: ['#170303', '#7d0f0c', '#f0361f', '#ff9a3d'], ribs: [19, .8, 1.57]
   },
   {
     id: "tryna-smoke-2020", title: "Tryna Smoke", artist: "Jhené Aiko", year: 2020, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["BUT SHE COULD", "AT LEAST", "GIVE ME HEAD"], ending: "but she could at least give me head",
-    clip: { id: 'mEiH7aAnUjs', at: 157.2 },
-    cues: { open: [0.15, 0.5], end: [1, 1.5, 2] }, // estimated: set by ear at #sync
+    clip: { id: 'mEiH7aAnUjs', at: 157.9 },
+    cues: { open: [0.1, 0.43], end: [0.83, 1.21, 1.49] },
     fx: 'bloom', ink: '#10283a', colors: ['#7ed0c4', '#bfeedd', '#fdf6e3', '#ffb59c'], ribs: [3, .3, 1.9]
   },
   {
     id: "the-ground-below-2020", title: "The Ground Below", artist: "Run the Jewels", year: 2020, verified: true,
     open: ["LIFE A", "BITCH"], end: ["LEAVE YOU", "BATTERED", "AND BENT"], ending: "leave you battered and bent",
-    clip: { id: 'mCQtCj39TN0', at: 138.6 },
-    cues: { open: [0.05, 0.3], end: [0.7, 1.05, 1.5] }, // estimated: set by ear at #sync
+    clip: { id: 'mCQtCj39TN0', at: 139.2 },
+    cues: { open: [0.1, 0.29], end: [0.87, 1.17, 1.45] },
     fx: 'loose', ink: '#fff', colors: ['#1a0014', '#a80a5b', '#ff2f92', '#ffc400'], ribs: [15, 1, .5]
   },
   {
