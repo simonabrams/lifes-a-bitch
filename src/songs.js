@@ -9,6 +9,8 @@
 //   draft      : the line is real but its place in the record is not known yet, so it
 //                stays out of the cut. Find it at #sync, set `at` and `cues`, drop the flag.
 //   fx         : which type treatment in scenes.js to use.
+//   art        : optional cover for the intro wall, when the clip's own thumbnail is not
+//                right. id: another upload's thumbnail. x: which part to crop, 0 left to 1 right.
 //   colors     : four background colours, dark to light. ink: type colour.
 //   ribs       : [count, strength, angle] of the ribbed glass.
 const list = [
@@ -58,6 +60,7 @@ const list = [
     id: 'daylight-2001', title: 'Daylight', artist: 'Aesop Rock', year: 2001, verified: true,
     open: ["LIFE'S NOT", 'A BITCH'], end: ['LIFE IS A', 'BEAUTIFUL', 'WOMAN'], ending: 'not. Life is a beautiful woman',
     clip: { id: 'tKGPDpWKCyc', at: 163.2 },
+    art: { x: 0 },
     cues: { open: [.2, .86], end: [1.61, 1.98, 2.31] },
     fx: 'bloom', ink: '#16110f', colors: ['#ff8a5c', '#ffc93d', '#9fd8ff', '#fff6dc'], ribs: [3, .25, .5]
   },
@@ -79,6 +82,7 @@ const list = [
     id: 'times-up-2004', title: "Time's Up", artist: "Jadakiss feat. Nate Dogg", year: 2004, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["LIKE THE", "MOTHER", "FROM BLOW"], ending: "like the mother from Blow",
     clip: { id: 'pk49CyhCTzA', at: 141.0 },
+    art: { id: '1jsdrZOAtG0' },
     cues: { open: [0.1, 0.45], end: [0.9, 1.25, 1.65] }, // estimated: set by ear at #sync
     fx: 'echo', ink: '#f7f7f2', colors: ['#0b0c0e', '#3d4248', '#8d979c', '#eef2f0'], ribs: [12, .8, 1.57]
   },
@@ -93,6 +97,7 @@ const list = [
     id: '6-foot-7-foot-2010', title: '6 Foot 7 Foot', artist: 'Lil Wayne feat. Cory Gunz', year: 2010, verified: true,
     open: ['LIFE IS', 'THE BITCH'], end: ['AND DEATH', 'IS HER', 'SISTER'], ending: 'and death is her sister',
     clip: { id: 'c7tOAGY59uQ', at: 41.9 },
+    art: { x: .87 },
     cues: { open: [.25, .67], end: [1.24, 1.63, 1.99] },
     fx: 'echo', ink: '#ffffff', colors: ['#14000c', '#c4003f', '#ff1f57', '#ff7f8a'], ribs: [26, .8, .78]
   },
@@ -149,6 +154,7 @@ const list = [
     id: 'double-up-2018', title: "Double Up", artist: "Nipsey Hussle feat. Belly & Dom Kennedy", year: 2018, verified: true,
     open: ["LIFE IS", "A BITCH"], end: ["BUT", "SHE MINE"], ending: "but she mine",
     clip: { id: 'uP6fkha9TVQ', at: 226.8 },
+    art: { id: 'pwBFOuCrdr4' },
     cues: { open: [0.15, 0.58], end: [0.97, 1.19] },
     fx: 'stretch', ink: '#f3f7ff', colors: ['#040b1f', '#12306e', '#2f7be0', '#e6d08a'], ribs: [10, .9, 1.57]
   },
@@ -163,6 +169,7 @@ const list = [
     id: "tryna-smoke-2020", title: "Tryna Smoke", artist: "Jhené Aiko", year: 2020, verified: true,
     open: ["LIFE'S", "A BITCH"], end: ["BUT SHE COULD", "AT LEAST", "GIVE ME HEAD"], ending: "but she could at least give me head",
     clip: { id: 'mEiH7aAnUjs', at: 157.9 },
+    art: { id: 'GLh3W7SOX8k' },
     cues: { open: [0.1, 0.43], end: [0.83, 1.21, 1.49] },
     fx: 'bloom', ink: '#10283a', colors: ['#7ed0c4', '#bfeedd', '#fdf6e3', '#ffb59c'], ribs: [3, .3, 1.9]
   },
@@ -170,6 +177,7 @@ const list = [
     id: "the-ground-below-2020", title: "The Ground Below", artist: "Run the Jewels", year: 2020, verified: true,
     open: ["LIFE A", "BITCH"], end: ["LEAVE YOU", "BATTERED", "AND BENT"], ending: "leave you battered and bent",
     clip: { id: 'mCQtCj39TN0', at: 139.2 },
+    art: { id: 'OTep1-dRmm0' },
     cues: { open: [0.1, 0.29], end: [0.87, 1.17, 1.45] },
     fx: 'loose', ink: '#fff', colors: ['#1a0014', '#a80a5b', '#ff2f92', '#ffc400'], ribs: [15, 1, .5]
   },

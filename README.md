@@ -9,7 +9,7 @@ A kinetic type supercut of one phrase across hip-hop, and the many ways songs fi
 
 - `src/songs.js`: the songs, lines, colours and type treatment. `clip` is the upload and start time.
 - `src/scenes.js`: the type animations. `src/type.js` fits each row to the screen.
-- `src/background.js`: the blurred ribbed-glass shader.
+- `src/background.js`: the blurred ribbed-glass shader, and the intro's wall of covers (YouTube thumbnails, loaded at runtime; `art` in `songs.js` overrides one).
 - `src/beat.js`: a synthesised placeholder beat for when a record cannot load at all.
 - `src/records.js`: plays each moment through a visible YouTube player.
 - `src/sync.js`: open the site at `#sync` to set word timings by tapping along, then paste them into `cues`. Songs marked `draft` only appear there, until their line is found.

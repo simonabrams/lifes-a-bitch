@@ -27,8 +27,9 @@ body.video :is(#stage, #wait, #sync) { right: calc(var(--pad) * 2 + 356px) }
 #wait p { position: fixed; right: var(--pad); bottom: calc(var(--bar) + 220px); margin: 0; padding: .7em 1.1em; border-radius: 99px; background: var(--ground); color: var(--ink); font-size: clamp(17px, 1.6vw, 22px); font-weight: 800 }
 #wait p:empty { display: none }
 
+body.intro #stage { top: 40vh; bottom: calc(var(--pad) * 2 + var(--foot, 80px)) }
 #intro { position: fixed; left: var(--pad); right: var(--pad); bottom: var(--pad); display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between }
-#intro p { margin: 0; font-size: clamp(18px, 2vw, 28px); max-width: 44em }
+#intro p { margin: 0; font-size: clamp(18px, 1.7vw, 26px); max-width: 44em }
 #start { background: var(--ink); color: var(--ground); font-size: clamp(18px, 2vw, 26px); font-weight: 900; padding: .8em 1.4em; border-radius: 99px; transition: font-variation-settings .3s; font-variation-settings: "wdth" 100 }
 #start:hover { font-variation-settings: "wdth" 130 }
 

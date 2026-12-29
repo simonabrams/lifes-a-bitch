@@ -58,6 +58,7 @@ function setMode(m) {
   document.body.classList.toggle('video', sound === 'records' && (m === 'cut' || m === 'sync' || (m === 'intro' && invited)))
   $('sync').hidden = m !== 'sync'
   $('intro').hidden = m !== 'intro'
+  bg.wall(m === 'intro')
   $('tree').hidden = m !== 'tree'
   $('family').hidden = m !== 'family'
   for (const b of $('views').children) {
@@ -158,6 +159,7 @@ function showIntro() {
   setMode('intro'); $('start').hidden = invited
   $('intro').querySelector('p').textContent = `${count} songs. One phrase. ${invited ? 'Tap the video to start.' : 'Everybody finishes it differently.'}`
   bg.look(songs[0], .01)
+  document.documentElement.style.setProperty('--foot', $('intro').offsetHeight + 'px')
   const s = $('stage'), b = document.createElement('div')
   b.className = 'block'; s.replaceChildren(b)
   const rows = fitBlock(b, ["LIFE'S", 'A BITCH'], s.clientWidth, s.clientHeight)
@@ -221,6 +223,7 @@ addEventListener('hashchange', route)
 document.fonts.load('900 100px "Anybody Variable"').finally(() => {
   if (location.hash === '#sync' && records.available) return route()
   showIntro()
+  bg.hang(songs)
   if (sound !== 'records') return
   if (!records.tapFirst) return records.warm(songs[0].clip)
   records.invite(songs[0].clip, () => { invited = false; if (mode === 'intro') play(0) })
