@@ -148,8 +148,8 @@ const list = [
   {
     id: 'double-up-2018', title: "Double Up", artist: "Nipsey Hussle feat. Belly & Dom Kennedy", year: 2018, verified: true,
     open: ["LIFE IS", "A BITCH"], end: ["BUT", "SHE MINE"], ending: "but she mine",
-    clip: { id: 'uP6fkha9TVQ', at: 224.8 },
-    cues: { open: [0.1, 0.45], end: [0.95, 1.2] }, // estimated: set by ear at #sync
+    clip: { id: 'uP6fkha9TVQ', at: 226.8 },
+    cues: { open: [0.15, 0.58], end: [0.97, 1.19] },
     fx: 'stretch', ink: '#f3f7ff', colors: ['#040b1f', '#12306e', '#2f7be0', '#e6d08a'], ribs: [10, .9, 1.57]
   },
   {
